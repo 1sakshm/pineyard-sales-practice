@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/*
+ * Pineyard staff console tokens — light, dense, operational. White canvas, warm
+ * stone panels, 1px rules, 13–14px base type, no decorative gradients. This is
+ * an internal instrument: nothing here is for persuading anyone of anything.
+ *
+ * The neutral ramp is warm stone and the accent is deep teal, both deliberately
+ * unlike the customer app's blue-violet greys and indigo. Staff reach for this
+ * console and the product with the same hands, and only one of them writes to
+ * every account on the platform — telling them apart has to be possible from a
+ * glance at a tab.
+ *
+ * Single theme: there is no dark variant, so no prefers-color-scheme block.
+ * `color-scheme: light` keeps native controls (select popups, scrollbars,
+ * date pickers) light even when the OS is set to dark.
+ *
+ * Every text token meets WCAG AA (4.5:1) against both --bg and --surface;
+ * --border-control meets 3:1 for the boundary of an interactive control.
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface: #f6f6f4;
+  --surface-hover: #ececea;
+
+  --border: #e3e3df;         /* row rules, decorative separators */
+  --border-strong: #cfcfc9;  /* header rules, raised surfaces: menus, badges */
+  --border-control: #8a8a83; /* inputs and selects — 3.47:1 on white */
+
+  --text: #1c1c1a;           /* 17.1:1 on bg */
+  --text-muted: #5b5b57;     /*  6.8:1 on bg */
+  --text-faint: #71716a;     /*  4.9:1 on bg */
+
+  /* Interactive: links, primary fills, active nav, focus rings. */
+  --accent: #155e75;         /* 7.3:1 on bg; white text on it: 7.3:1 */
+  --accent-hover: #0e4657;
+  --accent-fg: #ffffff;
+  --accent-soft: #e8f1f4;    /* --accent on it: 6.3:1 */
+
+  /*
+   * Reserved. The staff mark and the environment badge in the shell, and
+   * nothing else — a colour that appears in exactly one place is what makes
+   * that place recognisable. Using it inside a page would spend it.
+   */
+  --staff: #c2410c;          /* 5.2:1 on bg; white text on it: 5.2:1 */
+  --staff-soft: #fdefe7;     /* --staff on it: 4.6:1 */
+
+  --danger: #b91c1c;         /* 6.5:1 on bg */
+  --success: #047857;        /* 5.5:1 on bg */
+  --warning: #846105;        /* 5.7:1 on bg */
+  --warning-soft: #fbf3e0;   /* --warning on it: 5.1:1 */
+
+  --radius-sm: 5px;          /* in-table controls, badges */
+  --radius: 7px;
+  --radius-lg: 11px;
+
+  /* What a dialog puts the page behind under. Dark enough that the panel is
+   * unmistakably in front, light enough that the row the dialog is about can
+   * still be read behind it. */
+  --scrim: rgb(28 28 26 / 0.44);
+
+  --shadow-menu: 0 8px 24px -6px rgb(28 28 26 / 0.14), 0 2px 6px -2px rgb(28 28 26 / 0.08);
+  --shadow-dialog: 0 16px 48px -12px rgb(28 28 26 / 0.24), 0 4px 12px -4px rgb(28 28 26 / 0.12);
+
+  /* One duration and one curve for the whole app, so nothing drifts. */
+  --dur-fast: 120ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-control: var(--border-control);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-staff: var(--staff);
+  --color-staff-soft: var(--staff-soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-scrim: var(--scrim);
+  --radius-token-sm: var(--radius-sm);
+  --radius-token: var(--radius);
+  --radius-token-lg: var(--radius-lg);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ids, slugs and platform keys are compared character by character, so they are
+ * set in a monospace face where a 0 and an O cannot be mistaken for one another. */
+code,
+kbd,
+samp {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 0.92em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+  /* Immediate. `transition-colors` covers `outline-color`, so without this the
+   * ring fades up from whatever the element's text colour was — a focus
+   * indicator that arrives late is one a fast typist never sees. */
+  transition-property: none;
+}
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Motion is a convenience here, never information: every state this app can be
+ * in is also stated in words. Switching it off costs the reader nothing. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

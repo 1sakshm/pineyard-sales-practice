@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+/*
+ * Pineyard design tokens — light, dense, operational. White canvas, tinted grey
+ * panels, 1px borders, 13–14px base type, no decorative gradients.
+ *
+ * Single theme: there is no dark variant, so no prefers-color-scheme block.
+ * `color-scheme: light` keeps native controls (select popups, scrollbars,
+ * date pickers) light even when the OS is set to dark.
+ *
+ * Every text token meets WCAG AA (4.5:1) against both --bg and --surface;
+ * --border-control meets 3:1 for the boundary of an interactive control.
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface: #f7f7f9;
+  --surface-hover: #ededf1;
+
+  --border: #e4e4e9;         /* decorative separators */
+  --border-strong: #cfcfd8;  /* raised surfaces: menus, badges */
+  --border-control: #8f8f9e; /* inputs and selects — 3.19:1 on white */
+
+  --text: #18181b;           /* 17.7:1 on bg */
+  --text-muted: #52525e;     /*  7.7:1 on bg */
+  --text-faint: #6e6e7b;     /*  5.0:1 on bg */
+
+  --accent: #4f46e5;         /* white text on it: 6.3:1 */
+  --accent-hover: #4338ca;
+  --accent-fg: #ffffff;
+
+  --danger: #dc2626;         /* 4.8:1 on bg */
+  --success: #047857;        /* 5.5:1 on bg */
+  --warning: #b45309;        /* 5.0:1 on bg */
+
+  /*
+   * How a call landed: four tiers and a remainder.
+   *
+   * Two tokens per tier, and both are needed. The plain one fills a bar
+   * segment or a legend dot, where the job is separating from its neighbours;
+   * the `-ink` one is text and meets AA (4.5:1) against --bg and --surface
+   * alike. Using a fill as text is the mistake this pair exists to prevent —
+   * #059669 reads at 3.7:1 on white, which is a swatch, not a word.
+   *
+   * Colour never carries the meaning alone anywhere these are used: every
+   * segment has a legend entry with its word and its count.
+   */
+  --outcome-reached: #059669;
+  --outcome-reached-ink: #047857;   /* 5.5:1 on bg */
+  --outcome-none: #d97706;
+  --outcome-none-ink: #b45309;      /* 5.0:1 on bg */
+  --outcome-blocked: #ef4444;
+  --outcome-blocked-ink: #b91c1c;   /* 6.2:1 on bg */
+  --outcome-flight: #6366f1;
+  --outcome-flight-ink: #4f46e5;    /* 6.3:1 on bg */
+  /* Less a colour than an absence — nothing has happened to these contacts
+   * yet. It carries a ring because a pale fill on a white card has no edge,
+   * and a bar that fades out at one end reads as one that failed to draw. */
+  --outcome-undialed: #e9e9ee;
+  --outcome-undialed-ring: #cfcfd8;
+  --outcome-undialed-ink: #52525e;  /* 7.7:1 on bg */
+
+  /*
+   * The categorical chart palette — eight slots, in this order.
+   *
+   * Slot 1 IS --accent, so a chart opens in the product's own colour rather
+   * than a chart library's. The rest were chosen to clear the adjacent-pair
+   * gates a stacked bar, a grouped bar and a donut ring are actually read on,
+   * measured rather than eyeballed, against BOTH surfaces this app draws
+   * charts on (--bg and --surface):
+   *
+   *   lightness band   all 8 inside OKLCH L 0.43-0.77
+   *   chroma floor     all 8 >= 0.1
+   *   CVD separation   worst adjacent green<->pink dE 8.4 deutan, 8.0 tritan
+   *   normal vision    worst adjacent pink<->amber dE 16.7
+   *   contrast         all 8 >= 3:1 on both surfaces
+   *
+   * **Only the first three clear the ALL-pairs gate.** Past three, two
+   * non-adjacent segments are not reliably told apart by hue — which is why
+   * every segment on every chart here carries a legend row with its name and
+   * its count. That is not a courtesy; it is the thing that makes slots 4-8
+   * legal, and removing a legend to save space breaks the palette rather than
+   * the layout.
+   *
+   * **A slot follows the entity, never its rank.** A bucket keeps its colour
+   * when a filter changes which buckets are on screen; assignment is by stable
+   * position over the campaign's own list. Past eight, the tail folds into one
+   * neutral "other" segment rather than a ninth generated hue.
+   */
+  --chart-1: #4f46e5;  /* = --accent */
+  --chart-2: #ea580c;
+  --chart-3: #0d9488;
+  --chart-4: #b45309;
+  --chart-5: #db2777;
+  --chart-6: #15803d;
+  --chart-7: #7c3aed;
+  --chart-8: #dc2626;
+
+  /* The unfilled remainder of a bar. One shade off the surface, so an empty
+   * track reads as a track rather than as a segment of some ninth colour. */
+  --chart-track: #ececf1;
+
+  /*
+   * A segment that is a real group but not a category — "we called and did not
+   * learn the answer".
+   *
+   * Distinct from --chart-track, and it has to be: on a stacked bar whose
+   * segments already sum to the total there IS no empty track, so a remainder
+   * painted in the track colour reads as the bar failing to reach the end
+   * rather than as the group it is. Dark enough to be a fill, neutral enough
+   * not to be mistaken for a ninth hue.
+   */
+  --chart-none: #b9b9c6;
+  --chart-none-ink: #52525e;
+
+  /*
+   * Leads the campaign never dialled.
+   *
+   * Deliberately NOT a categorical slot, and drawn with a hatch. "We never
+   * called these" is an absence, and giving it a hue of its own would put it
+   * on the bar as one more place the leads landed. The ink is for its label,
+   * which meets AA on both surfaces.
+   */
+  --chart-unreached: #dcdce4;
+  --chart-unreached-ink: #52525e;
+
+  /* Direction of a period-over-period change. Never the only channel: an arrow
+   * glyph and the number itself carry it in greyscale. */
+  --delta-up: #047857;    /* 5.5:1 on bg */
+  --delta-down: #b91c1c;  /* 6.2:1 on bg */
+
+  /*
+   * Lead-bucket tiers, for the campaign Analytics tab, the Calls log and Leads.
+   *
+   * Fill for marks (bars, heat cells, dots); `-ink` for text, AA on --bg and
+   * --surface. Warm hues for the buckets a campaign counts as won, cool and
+   * grey for the rest, so "hotter" reads the same on every surface. Buckets
+   * named hot / warm / cold / not interested pin to slots 1-4 so a campaign's
+   * colours do not move when its volumes do; anything else takes the next
+   * free slot by rank (lib/campaigns/tiers.ts).
+   */
+  --tier-1: #e0531f;
+  --tier-1-ink: #b43a0f;   /* 5.3:1 on bg */
+  --tier-2: #e0a526;
+  --tier-2-ink: #8a5a05;   /* 5.6:1 on bg */
+  --tier-3: #5b8fc7;
+  --tier-3-ink: #2f5f94;   /* 6.2:1 on bg */
+  --tier-4: #9a9aa6;
+  --tier-4-ink: #52525e;   /* 7.7:1 on bg */
+  /* Reached, but the call answered no bucket. */
+  --tier-none: #cfcfd8;
+  --tier-none-ink: #52525e;
+
+  /* The funnel ramp: indigo to vermilion as leads get hotter. White text
+   * clears 4.5:1 on every stop. */
+  --funnel-1: #4f46e5;
+  --funnel-2: #6a3fd0;
+  --funnel-3: #8b3aa9;
+  --funnel-4: #b23a6a;
+  --funnel-5: #c2410c;
+
+  --radius: 7px;
+  --radius-lg: 11px;
+
+  --shadow-menu: 0 8px 24px -6px rgb(24 24 27 / 0.14), 0 2px 6px -2px rgb(24 24 27 / 0.08);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-control: var(--border-control);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}

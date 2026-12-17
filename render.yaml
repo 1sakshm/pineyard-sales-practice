@@ -1,0 +1,111 @@
+# Render blueprint for the Pineyard Sales Practice backend.
+#
+# Render → New → Blueprint → pick this repo. It creates three things, all new
+# and owned by Pineyard's Render account:
+#   - pineyard-practice-db      Postgres (the app's only database)
+#   - pineyard-practice-redis   Key Value (Redis) for the background job queues
+#   - pineyard-practice-api     the Express API, with the workers in-process
+#
+# DATABASE_URL and REDIS_URL are wired automatically. Every other secret is
+# `sync: false`: Render asks for its value when the blueprint is first applied,
+# and it is never stored in this file.
+#
+# Always-on: the workers (finalizing practice calls, scoring, invites) run inside
+# the API process, so the API must be on a paid plan that does not sleep.
+
+databases:
+  - name: pineyard-practice-db
+    databaseName: pineyard_practice
+    user: pineyard
+    plan: basic-256mb
+    region: singapore
+
+services:
+  - type: keyvalue
+    name: pineyard-practice-redis
+    plan: starter
+    region: singapore
+    # The queues must not be evicted: a dropped job is a call nobody scores.
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  - type: web
+    name: pineyard-practice-api
+    runtime: node
+    plan: starter
+    region: singapore
+    rootDir: apps/backend
+    buildCommand: npm ci && npx prisma generate && npm run build
+    # Applies the schema to the new database before each version starts serving.
+    preDeployCommand: npx prisma migrate deploy
+    startCommand: npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pineyard-practice-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: pineyard-practice-redis
+          property: connectionString
+      # Behind Render's proxy: req.ip and the rate limiters key on it.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+
+      # --- Secrets: entered in Render when the blueprint is applied ---
+      # Pineyard's own Clerk application (shared with the three frontends).
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      # Pineyard's own Vocobase partner API key.
+      - key: VOCOBASE_API_KEY
+        sync: false
+      - key: VOCOBASE_API_URL
+        value: https://api.vocobase.com/api/v2
+      # Signs Vocobase webhook deliveries (32+ chars). Configure the same value
+      # on the Vocobase webhook pointing at <api-url>/webhooks/vocobase.
+      - key: VOCOBASE_WEBHOOK_SECRET
+        generateValue: true
+      # Staff console token; paste the same value into the admin app.
+      - key: ADMIN_STAFF_TOKEN
+        generateValue: true
+      - key: RECORDING_TOKEN_SECRET
+        generateValue: true
+
+      # --- URLs: fill in once the Vercel projects exist ---
+      # Comma-separated: the dashboard and simulator origins.
+      - key: CORS_ORIGIN
+        sync: false
+      # The simulator's URL; agent invites link here.
+      - key: PRACTICE_APP_URL
+        sync: false
+      # This service's own public URL.
+      - key: PUBLIC_API_URL
+        sync: false
+
+      # --- Email (invites, digests). Optional; without it no email is sent. ---
+      - key: RESEND_API_KEY
+        sync: false
+      - key: PRACTICE_EMAIL_FROM
+        sync: false
+
+      # --- Sales practice capacity ---
+      # Practice calls in flight at once, platform-wide. Size this to Pineyard's
+      # Vocobase concurrency allotment.
+      - key: PRACTICE_MAX_CONCURRENT
+        value: "5"
+      - key: PRACTICE_STARTS_PER_MINUTE
+        value: "4"
+      - key: PRACTICE_ENABLED
+        value: "true"
+
+      # --- Off: Pineyard uses sales practice only, not the outbound dialer ---
+      - key: DIALER_ENABLED
+        value: "false"
+      - key: DID_SYNC_ENABLED
+        value: "false"
