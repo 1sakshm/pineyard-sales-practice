@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => ({
   signOut: vi.fn(),
   connectMode: 'answer' as ConnectMode,
   clients: [] as Array<{ emit: (event: string) => void; enableMic: (on: boolean) => void }>,
+  transportOptions: [] as unknown[],
 }));
 
 vi.mock('@/lib/practice-api', () => ({
@@ -83,7 +84,11 @@ vi.mock('@pipecat-ai/client-js', () => {
 });
 
 vi.mock('@pipecat-ai/daily-transport', () => ({
-  DailyTransport: class {},
+  DailyTransport: class {
+    constructor(options?: unknown) {
+      mocks.transportOptions.push(options);
+    }
+  },
 }));
 
 function persona(id: string, name: string, difficulty: Persona['difficulty'], extra: Partial<Persona> = {}): Persona {
@@ -206,6 +211,7 @@ beforeEach(() => {
   mocks.api.flagSession.mockReset().mockResolvedValue(undefined);
   mocks.signOut.mockReset();
   mocks.clients.length = 0;
+  mocks.transportOptions.length = 0;
   getUserMedia.mockReset().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] });
   sendBeacon.mockReset().mockReturnValue(true);
   Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
@@ -485,6 +491,20 @@ describe('starting a call', () => {
 });
 
 describe('connecting', () => {
+  it("loads Daily's call engine without eval, so the production CSP (no 'unsafe-eval') allows it", async () => {
+    // daily-js evaluates its call-machine bundle as a string unless avoidEval
+    // is set; under this app's CSP that is a fatal EvalError and no call ever
+    // connects. avoidEval loads it with a <script> tag from c.daily.co instead.
+    mocks.api.getMe.mockResolvedValue(makeMe());
+    mocks.api.startSession.mockResolvedValue(makeSession());
+    render(<PracticeApp />);
+    fireEvent.click(await screen.findByLabelText('Manoj (Hard)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Conversation' }));
+    await screen.findByRole('button', { name: /^End$/ });
+    expect(mocks.transportOptions).toHaveLength(1);
+    expect(mocks.transportOptions[0]).toMatchObject({ dailyConfig: { avoidEval: true } });
+  });
+
   it('gives up after the connect timeout with a network hint, as CONNECT_FAILED', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     mocks.connectMode = 'hang';

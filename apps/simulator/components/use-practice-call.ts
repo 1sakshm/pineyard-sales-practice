@@ -327,7 +327,11 @@ export function usePracticeCall({
         // Left the page (or gave up) while the client loaded: that path already ended it.
         if (!mountedRef.current || sessionRef.current !== session || finishingRef.current) return;
 
-        const transport = new DailyTransport();
+        // avoidEval: daily-js otherwise evaluates its call-machine bundle as a
+        // string, which the production CSP (no 'unsafe-eval') refuses with a
+        // fatal EvalError, so no call ever connects. With it, the bundle loads
+        // as a <script> from c.daily.co / c.dailywebrtc.*, which script-src allows.
+        const transport = new DailyTransport({ dailyConfig: { avoidEval: true } });
         const client = new PipecatClient({
           transport,
           enableMic: true,
