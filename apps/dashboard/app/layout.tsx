@@ -14,7 +14,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <ClerkProvider>
+        {/*
+          Name the app's own pages. Unset, ClerkJS sends anything it routes to
+          "the sign-up page" (a Clerk Protect challenge, for one) to the hosted
+          Account Portal on <instance>.accounts.dev instead.
+        */}
+        <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up">
           <WorkspaceProvider>{children}</WorkspaceProvider>
         </ClerkProvider>
       </body>
