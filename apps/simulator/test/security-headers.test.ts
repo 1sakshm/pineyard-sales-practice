@@ -51,6 +51,17 @@ describe('security headers (S13)', () => {
     expect(csp).not.toMatch(/vocobase/i);
   });
 
+  it("allows Clerk Protect's challenge hosts, as Clerk's CSP guide lists them", () => {
+    // Without these the browser blocks Protect's loader, and a sign-up Clerk
+    // wants to challenge can never finish. connect-src needs `:*` because
+    // Protect serves on ports other than 443.
+    const csp = contentSecurityPolicy(PROD);
+    expect(directive(csp, 'script-src')).toContain('https://*.protect.clerk.com');
+    expect(directive(csp, 'frame-src')).toContain('https://*.protect.clerk.com');
+    expect(directive(csp, 'connect-src')).toContain('https://*.protect.clerk.com:*');
+    expect(directive(csp, 'frame-src')).toContain('https://challenges.cloudflare.com');
+  });
+
   it('allows dev tooling only outside production', () => {
     const csp = contentSecurityPolicy({ ...PROD, NODE_ENV: 'development', NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk('x.clerk.accounts.dev', 'test') });
     expect(directive(csp, 'script-src')).toContain("'unsafe-eval'");

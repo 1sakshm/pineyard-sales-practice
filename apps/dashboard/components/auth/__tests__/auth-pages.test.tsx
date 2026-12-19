@@ -22,6 +22,7 @@ let search = '';
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(search),
+  usePathname: () => '/sign-up',
 }));
 
 const signIn = {

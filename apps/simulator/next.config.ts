@@ -66,6 +66,9 @@ export function contentSecurityPolicy(env: Env): string {
     (v): v is string => Boolean(v),
   );
   const turnstile = 'https://challenges.cloudflare.com';
+  // Clerk Protect's challenge loader and endpoints (Clerk's CSP guide). The
+  // connect-src form needs `:*`: Protect serves on ports other than 443.
+  const clerkProtect = 'https://*.protect.clerk.com';
   // daily-js falls back to dailywebrtc.com / dailywebrtc.net when daily.co is
   // blocked on a network, for both the call-machine bundle and signalling.
   const dailyScripts = ['https://c.daily.co', 'https://c.dailywebrtc.com', 'https://c.dailywebrtc.net'];
@@ -93,6 +96,7 @@ export function contentSecurityPolicy(env: Env): string {
       ...(dev ? ["'unsafe-eval'"] : []),
       ...clerkOrigins,
       turnstile,
+      clerkProtect,
       ...dailyScripts,
     ],
     'connect-src': [
@@ -101,6 +105,7 @@ export function contentSecurityPolicy(env: Env): string {
       ...clerkOrigins,
       'https://clerk-telemetry.com',
       'https://*.clerk-telemetry.com',
+      `${clerkProtect}:*`,
       ...daily,
       ...(dev ? ['ws:', 'wss:'] : []),
     ],
@@ -109,7 +114,7 @@ export function contentSecurityPolicy(env: Env): string {
     'font-src': ["'self'", 'data:'],
     'media-src': ["'self'", 'blob:'],
     'worker-src': ["'self'", 'blob:'],
-    'frame-src': [turnstile, ...clerkOrigins],
+    'frame-src': [turnstile, clerkProtect, ...clerkOrigins],
   };
   const policy = Object.entries(directives).map(([k, v]) => `${k} ${Array.from(new Set(v)).join(' ')}`);
   if (!dev) policy.push('upgrade-insecure-requests');

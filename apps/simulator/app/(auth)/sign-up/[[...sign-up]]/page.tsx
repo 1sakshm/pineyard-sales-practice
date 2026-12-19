@@ -1,8 +1,9 @@
 'use client';
 
 import { Suspense, useEffect, useId, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { SignUp as ClerkSignUp } from '@clerk/nextjs';
 import { useSignIn, useSignUp } from '@clerk/nextjs/legacy';
 import {
   AuthCard,
@@ -37,8 +38,27 @@ const ASKABLE = new Set(['password', 'first_name', 'last_name']);
 export default function SignUpPage() {
   return (
     <Suspense fallback={null}>
-      <SignUp />
+      <SignUpRoute />
     </Suspense>
+  );
+}
+
+/**
+ * Clerk Protect ("Challenge suspicious sign-ups") can stop a sign-up for a
+ * challenge that only Clerk's own <SignUp /> can run: the legacy hooks this
+ * page's form uses cannot. Clerk then routes the sign-up here under a sub-path
+ * (/sign-up/protect-check), or leaves `protect_check` in its missing fields.
+ * Either way Clerk's component takes over to finish it; /sign-up keeps the form.
+ */
+function SignUpRoute() {
+  const pathname = usePathname();
+  const { signUp } = useSignUp();
+  const clerkStep = pathname.startsWith('/sign-up/') || (signUp?.missingFields ?? []).includes('protect_check');
+  if (!clerkStep) return <SignUp />;
+  return (
+    <main className="flex min-h-screen items-center justify-center p-6">
+      <ClerkSignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
+    </main>
   );
 }
 
