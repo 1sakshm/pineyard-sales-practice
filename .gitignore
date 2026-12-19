@@ -11,3 +11,6 @@ next.config.demo-orig.ts
 recordings/
 video/out/
 .DS_Store
+
+# Local Redis snapshots
+*.rdb
