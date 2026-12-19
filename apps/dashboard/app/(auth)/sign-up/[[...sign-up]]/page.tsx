@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useSignIn, useSignUp } from '@clerk/nextjs';
+import { useSignIn, useSignUp } from '@clerk/nextjs/legacy';
 import { AuthBackdrop } from '@/components/auth/auth-backdrop';
 import { Divider, GoogleButton, clerkMessage } from '@/components/auth/auth-card';
 import { Button, FieldError, Input, Label } from '@/components/ui/primitives';

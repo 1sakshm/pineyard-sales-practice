@@ -23,14 +23,16 @@ const ALLOWED_REDIRECT_ORIGINS = [process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <ClerkProvider
-      allowedRedirectOrigins={ALLOWED_REDIRECT_ORIGINS}
-      signInUrl="/sign-in"
-      signUpUrl="/sign-up"
-    >
-      <html lang="en">
-        <body>{children}</body>
-      </html>
-    </ClerkProvider>
+    <html lang="en">
+      <body>
+        <ClerkProvider
+          allowedRedirectOrigins={ALLOWED_REDIRECT_ORIGINS}
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+        >
+          {children}
+        </ClerkProvider>
+      </body>
+    </html>
   );
 }

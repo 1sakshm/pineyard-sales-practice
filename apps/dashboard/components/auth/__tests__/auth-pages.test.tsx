@@ -36,7 +36,7 @@ const signUp = {
   attemptEmailAddressVerification: vi.fn(),
 };
 const setActive = vi.fn(async () => {});
-vi.mock('@clerk/nextjs', () => ({
+vi.mock('@clerk/nextjs/legacy', () => ({
   useSignIn: () => ({ isLoaded: true, signIn, setActive }),
   useSignUp: () => ({ isLoaded: true, signUp, setActive }),
 }));
