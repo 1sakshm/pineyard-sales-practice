@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.39.6",
+    "@clerk/nextjs": "^7.15.3",
     "@heroui/react": "^3.2.4",
     "@heroui/styles": "^3.2.4",
     "@internationalized/date": "3.12.4",

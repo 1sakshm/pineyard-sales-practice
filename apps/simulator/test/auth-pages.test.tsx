@@ -39,7 +39,7 @@ vi.mock('next/link', () => ({
     </a>
   ),
 }));
-vi.mock('@clerk/nextjs', () => ({
+vi.mock('@clerk/nextjs/legacy', () => ({
   useSignIn: () => ({ isLoaded: true, signIn: mocks.signIn, setActive: mocks.setActive }),
   useSignUp: () => ({ isLoaded: true, signUp: mocks.signUp, setActive: mocks.setActive }),
 }));

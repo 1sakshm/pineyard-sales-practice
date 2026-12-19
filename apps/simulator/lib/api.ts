@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
+import { ClerkOfflineError } from '@clerk/nextjs/errors';
 import { useCallback, useEffect, useRef } from 'react';
 import { ApiError } from './api-error';
 import { API_BASE } from './config';
@@ -37,7 +38,18 @@ export function useApi() {
   useEffect(() => {
     latest.current = currentGetToken;
   }, [currentGetToken]);
-  const getToken = useCallback(() => latest.current(), []);
+  const getToken = useCallback(async () => {
+    try {
+      return await latest.current();
+    } catch (err) {
+      // Clerk Core 3 throws this offline where Core 2 returned null. Surface it
+      // as the same NETWORK_ERROR a failed fetch gives, not a raw Clerk error.
+      if (ClerkOfflineError.is(err)) {
+        throw new ApiError('NETWORK_ERROR', "You're offline. Check your connection and try again.", 0);
+      }
+      throw err;
+    }
+  }, []);
 
   return useCallback(
     async <T,>(path: string, { method = 'GET', body, timeoutMs = TIMEOUT_MS }: ApiRequest = {}): Promise<T> => {
